@@ -1,0 +1,678 @@
+{
+  "lockfile-version": 1,
+  "manifest": {
+    "version": 1,
+    "install": {
+      "cuda_cudart": {
+        "pkg-path": "flox-cuda/cudaPackages.cuda_cudart",
+        "priority": 2,
+        "systems": [
+          "aarch64-linux",
+          "x86_64-linux"
+        ]
+      },
+      "cuda_nvcc": {
+        "pkg-path": "flox-cuda/cudaPackages_12_8.cuda_nvcc",
+        "priority": 1,
+        "systems": [
+          "aarch64-linux",
+          "x86_64-linux"
+        ]
+      },
+      "cudatoolkit": {
+        "pkg-path": "flox-cuda/cudaPackages_12_8.cudatoolkit",
+        "priority": 3,
+        "systems": [
+          "aarch64-linux",
+          "x86_64-linux"
+        ]
+      },
+      "gcc": {
+        "pkg-path": "gcc"
+      },
+      "gcc-unwrapped": {
+        "pkg-path": "gcc-unwrapped",
+        "priority": 6
+      },
+      "git": {
+        "pkg-path": "git"
+      },
+      "libcublas": {
+        "pkg-path": "flox-cuda/cudaPackages.libcublas",
+        "priority": 4,
+        "systems": [
+          "aarch64-linux",
+          "x86_64-linux"
+        ]
+      },
+      "python313Full": {
+        "pkg-path": "python313Full"
+      },
+      "uv": {
+        "pkg-path": "uv"
+      }
+    },
+    "vars": {
+      "CUDA_VERSION": "12.8",
+      "PYTORCH_CUDA_ALLOC_CONF": "max_split_size_mb:128"
+    },
+    "hook": {
+      "on-activate": "setup_venv() {\n  local venv=\"$FLOX_ENV_CACHE/venv\"\n\n  if [ ! -d \"$venv\" ]; then\n    echo \"Creating Python venv in $venv ...\"\n    uv venv \"$venv\" --python python3\n  fi\n\n  if [ -f \"$venv/bin/activate\" ]; then\n    source \"$venv/bin/activate\"\n  fi\n}\n\ninstall_deps() {\n  local venv=\"$FLOX_ENV_CACHE/venv\"\n\n  if [ -f \"$FLOX_ENV_CACHE/.deps_installed\" ]; then\n    return 0\n  fi\n\n  echo \"Installing Python dependencies ...\"\n\n  # Detect GPU and choose the right PyTorch index\n  local torch_index\n  if lspci 2>/dev/null | grep -qi nvidia; then\n    echo \"  NVIDIA GPU detected — installing CUDA PyTorch (cu128)\"\n    torch_index=\"https://download.pytorch.org/whl/cu128\"\n  else\n    echo \"  No NVIDIA GPU detected — installing CPU-only PyTorch\"\n    torch_index=\"https://download.pytorch.org/whl/cpu\"\n  fi\n\n  uv pip install --python \"$venv/bin/python\" \\\n    torch torchvision torchaudio \\\n    --index-url \"$torch_index\"\n\n  uv pip install --python \"$venv/bin/python\" \\\n    tiktoken datasets numpy tqdm wandb\n\n  touch \"$FLOX_ENV_CACHE/.deps_installed\"\n  echo \"Dependencies installed.\"\n}\n\nclone_nanogpt() {\n  local dest=\"$FLOX_ENV_CACHE/nanoGPT\"\n  if [ ! -d \"$dest\" ]; then\n    echo \"Cloning nanoGPT into $dest ...\"\n    git clone https://github.com/karpathy/nanoGPT.git \"$dest\"\n  fi\n}\n\n# --- main ---\nsetup_venv\ninstall_deps\nclone_nanogpt\n\necho \"\"\necho \"nanoGPT training environment ready.\"\necho \"  Python: $(python3 --version 2>&1)\"\nif python3 -c \"import torch; print(f'  PyTorch: {torch.__version__}  CUDA: {torch.cuda.is_available()}')\" 2>/dev/null; then\n  :\nelse\n  echo \"  PyTorch: (import failed — check logs)\"\nfi\necho \"  nanoGPT: $FLOX_ENV_CACHE/nanoGPT\"\n"
+    },
+    "profile": {
+      "common": "export NANOGPT_DIR=\"$FLOX_ENV_CACHE/nanoGPT\"\n"
+    },
+    "options": {
+      "systems": [
+        "aarch64-linux",
+        "x86_64-linux"
+      ]
+    }
+  },
+  "packages": [
+    {
+      "attr_path": "cudaPackages.cuda_cudart",
+      "broken": false,
+      "derivation": "/nix/store/g39qpsinkhh5dy1mdl2zx0a156vx0jhs-cuda_cudart-12.8.90.drv",
+      "description": "CUDA Runtime (cudart). By downloading and using the packages you accept the terms and conditions of the CUDA EULA",
+      "install_id": "cuda_cudart",
+      "license": "CUDA Toolkit End User License Agreement (EULA)",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "name": "cuda_cudart-12.8.90",
+      "pname": "cuda_cudart",
+      "rev": "8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "rev_count": 852432,
+      "rev_date": "2025-08-27T03:49:43Z",
+      "scrape_date": "2026-03-26T19:37:12.803760769Z",
+      "stabilities": [
+        "unstable",
+        "staging",
+        "stable"
+      ],
+      "unfree": true,
+      "version": "12.8.90",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "dev": "/nix/store/yqcssg3y5zkwabai9axv78gng45aqlj4-cuda_cudart-12.8.90-dev",
+        "lib": "/nix/store/9xiiyaff6k5cniq7dx8kap6gy8jrg8p6-cuda_cudart-12.8.90-lib",
+        "out": "/nix/store/cb681q0587s1jp26rw0ysr1k746yf2mv-cuda_cudart-12.8.90",
+        "static": "/nix/store/bnxdkigxsckq4mljhsvzjjrww02lbigh-cuda_cudart-12.8.90-static",
+        "stubs": "/nix/store/074wlrh7whjy58awpcgf3fjg7n7z130h-cuda_cudart-12.8.90-stubs"
+      },
+      "system": "aarch64-linux",
+      "group": "toplevel",
+      "priority": 2
+    },
+    {
+      "attr_path": "cudaPackages.cuda_cudart",
+      "broken": false,
+      "derivation": "/nix/store/chq7mdlrh16jdwql6d7c3x1p5hqa2m8j-cuda_cudart-12.8.90.drv",
+      "description": "CUDA Runtime (cudart). By downloading and using the packages you accept the terms and conditions of the CUDA EULA",
+      "install_id": "cuda_cudart",
+      "license": "CUDA Toolkit End User License Agreement (EULA)",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "name": "cuda_cudart-12.8.90",
+      "pname": "cuda_cudart",
+      "rev": "8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "rev_count": 852432,
+      "rev_date": "2025-08-27T03:49:43Z",
+      "scrape_date": "2026-03-26T19:37:12.803769893Z",
+      "stabilities": [
+        "unstable",
+        "staging",
+        "stable"
+      ],
+      "unfree": true,
+      "version": "12.8.90",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "dev": "/nix/store/vg32acb8vlqyhkhabbgvmralfw0kwhi3-cuda_cudart-12.8.90-dev",
+        "lib": "/nix/store/xccbzbpcn8r506zdvhvbkqkilhlrh3c5-cuda_cudart-12.8.90-lib",
+        "out": "/nix/store/y27d2s3rcw8d17wcw23glhlj5rhs8d6y-cuda_cudart-12.8.90",
+        "static": "/nix/store/qmw5pq21avnfvsk657k0zr4nsgwxa4jm-cuda_cudart-12.8.90-static",
+        "stubs": "/nix/store/acbir62i1d7kvka4plmxsq8442z7r1l2-cuda_cudart-12.8.90-stubs"
+      },
+      "system": "x86_64-linux",
+      "group": "toplevel",
+      "priority": 2
+    },
+    {
+      "attr_path": "cudaPackages_12_8.cuda_nvcc",
+      "broken": false,
+      "derivation": "/nix/store/5hr0ibr1i2cmzvhjiv61k1p89s7n8k4r-cuda_nvcc-12.8.93.drv",
+      "description": "CUDA NVCC. By downloading and using the packages you accept the terms and conditions of the CUDA EULA",
+      "install_id": "cuda_nvcc",
+      "license": "CUDA Toolkit End User License Agreement (EULA)",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "name": "cuda_nvcc-12.8.93",
+      "pname": "cuda_nvcc",
+      "rev": "8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "rev_count": 852432,
+      "rev_date": "2025-08-27T03:49:43Z",
+      "scrape_date": "2026-03-26T19:37:12.803773710Z",
+      "stabilities": [
+        "unstable",
+        "staging",
+        "stable"
+      ],
+      "unfree": true,
+      "version": "12.8.93",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/03mskav8xsm4w8axyjgddzavb9hg47vh-cuda_nvcc-12.8.93",
+        "static": "/nix/store/zl61gsavlv4sn90ck1wf9wm71f5gxfvp-cuda_nvcc-12.8.93-static"
+      },
+      "system": "aarch64-linux",
+      "group": "toplevel",
+      "priority": 1
+    },
+    {
+      "attr_path": "cudaPackages_12_8.cuda_nvcc",
+      "broken": false,
+      "derivation": "/nix/store/1a8xn6jm7k5khc3y3rmfkpvpjchz7r5w-cuda_nvcc-12.8.93.drv",
+      "description": "CUDA NVCC. By downloading and using the packages you accept the terms and conditions of the CUDA EULA",
+      "install_id": "cuda_nvcc",
+      "license": "CUDA Toolkit End User License Agreement (EULA)",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "name": "cuda_nvcc-12.8.93",
+      "pname": "cuda_nvcc",
+      "rev": "8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "rev_count": 852432,
+      "rev_date": "2025-08-27T03:49:43Z",
+      "scrape_date": "2026-03-26T19:37:12.803776813Z",
+      "stabilities": [
+        "unstable",
+        "staging",
+        "stable"
+      ],
+      "unfree": true,
+      "version": "12.8.93",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/8kyv8ffbfvksnqmm1kaz0llysg7dpn9z-cuda_nvcc-12.8.93",
+        "static": "/nix/store/n96pib9yj31n031dmrrx43m61js1r5rn-cuda_nvcc-12.8.93-static"
+      },
+      "system": "x86_64-linux",
+      "group": "toplevel",
+      "priority": 1
+    },
+    {
+      "attr_path": "cudaPackages_12_8.cudatoolkit",
+      "broken": false,
+      "derivation": "/nix/store/b3r90m32dcg3bbb0hrrvyh54sjbhaky2-cuda-merged-12.8.drv",
+      "description": "Wrapper substituting the deprecated runfile-based CUDA installation",
+      "install_id": "cudatoolkit",
+      "license": "CUDA Toolkit End User License Agreement (EULA)",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "name": "cuda-merged-12.8",
+      "pname": "cudatoolkit",
+      "rev": "8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "rev_count": 852432,
+      "rev_date": "2025-08-27T03:49:43Z",
+      "scrape_date": "2026-03-26T19:37:12.803779304Z",
+      "stabilities": [
+        "unstable",
+        "staging",
+        "stable"
+      ],
+      "unfree": true,
+      "version": "cuda-merged-12.8",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/gfz0kb5ghi1vk0wfp2ya3sgw0277z9pi-cuda-merged-12.8"
+      },
+      "system": "aarch64-linux",
+      "group": "toplevel",
+      "priority": 3
+    },
+    {
+      "attr_path": "cudaPackages_12_8.cudatoolkit",
+      "broken": false,
+      "derivation": "/nix/store/bwl5k1ljzvfndpxaavcgc59pjhl5rpx2-cuda-merged-12.8.drv",
+      "description": "Wrapper substituting the deprecated runfile-based CUDA installation",
+      "install_id": "cudatoolkit",
+      "license": "CUDA Toolkit End User License Agreement (EULA)",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "name": "cuda-merged-12.8",
+      "pname": "cudatoolkit",
+      "rev": "8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "rev_count": 852432,
+      "rev_date": "2025-08-27T03:49:43Z",
+      "scrape_date": "2026-03-26T19:37:12.803784016Z",
+      "stabilities": [
+        "unstable",
+        "staging",
+        "stable"
+      ],
+      "unfree": true,
+      "version": "cuda-merged-12.8",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/3cq3shbhiqixr36w8v7babhcjlz7vjdi-cuda-merged-12.8"
+      },
+      "system": "x86_64-linux",
+      "group": "toplevel",
+      "priority": 3
+    },
+    {
+      "attr_path": "gcc",
+      "broken": false,
+      "derivation": "/nix/store/m97hx3y4y93ldsl5fcqg6c4hlr4h7r44-gcc-wrapper-14.3.0.drv",
+      "description": "GNU Compiler Collection, version 14.3.0 (wrapper script)",
+      "install_id": "gcc",
+      "license": "GPL-3.0-or-later",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "name": "gcc-wrapper-14.3.0",
+      "pname": "gcc",
+      "rev": "8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "rev_count": 852432,
+      "rev_date": "2025-08-27T03:49:43Z",
+      "scrape_date": "2025-08-28T03:34:26.970165Z",
+      "stabilities": [
+        "unstable",
+        "staging",
+        "stable"
+      ],
+      "unfree": false,
+      "version": "14.3.0",
+      "outputs_to_install": [
+        "man",
+        "out"
+      ],
+      "outputs": {
+        "info": "/nix/store/ds1f9znhf2hp3x5hrak6sjcwxpwv6pas-gcc-wrapper-14.3.0-info",
+        "man": "/nix/store/2caf9bjar7dk1rm2wprhmkvrs82bgpzd-gcc-wrapper-14.3.0-man",
+        "out": "/nix/store/sf05r8srgh21m1804jvagbidggh05n08-gcc-wrapper-14.3.0"
+      },
+      "system": "aarch64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "gcc",
+      "broken": false,
+      "derivation": "/nix/store/20y7rngzq2487g4hmdgn94a9gdhjdn5k-gcc-wrapper-14.3.0.drv",
+      "description": "GNU Compiler Collection, version 14.3.0 (wrapper script)",
+      "install_id": "gcc",
+      "license": "GPL-3.0-or-later",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "name": "gcc-wrapper-14.3.0",
+      "pname": "gcc",
+      "rev": "8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "rev_count": 852432,
+      "rev_date": "2025-08-27T03:49:43Z",
+      "scrape_date": "2025-08-28T03:51:29.619740Z",
+      "stabilities": [
+        "unstable",
+        "staging",
+        "stable"
+      ],
+      "unfree": false,
+      "version": "14.3.0",
+      "outputs_to_install": [
+        "man",
+        "out"
+      ],
+      "outputs": {
+        "info": "/nix/store/06f2l6yw87mz3qf70dbkbqmcv5im6jp5-gcc-wrapper-14.3.0-info",
+        "man": "/nix/store/2d54z742vs7gr9x0is4apbblvlky4219-gcc-wrapper-14.3.0-man",
+        "out": "/nix/store/bcw9f6r9v2fm3kv7d15fcrya0mf34xds-gcc-wrapper-14.3.0"
+      },
+      "system": "x86_64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "gcc-unwrapped",
+      "broken": false,
+      "derivation": "/nix/store/zj48fdj4w8q6zgff1hl2y145yp85crxr-gcc-14.3.0.drv",
+      "description": "GNU Compiler Collection, version 14.3.0",
+      "install_id": "gcc-unwrapped",
+      "license": "GPL-3.0-or-later",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "name": "gcc-14.3.0",
+      "pname": "gcc-unwrapped",
+      "rev": "8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "rev_count": 852432,
+      "rev_date": "2025-08-27T03:49:43Z",
+      "scrape_date": "2025-08-28T03:34:26.971745Z",
+      "stabilities": [
+        "unstable",
+        "staging",
+        "stable"
+      ],
+      "unfree": false,
+      "version": "14.3.0",
+      "outputs_to_install": [
+        "man",
+        "out"
+      ],
+      "outputs": {
+        "checksum": "/nix/store/hrzn082ibjscwc49jfyda6dk1whmybdf-gcc-14.3.0-checksum",
+        "info": "/nix/store/2zbzhiniccn8m4a0n5146fany253llwd-gcc-14.3.0-info",
+        "lib": "/nix/store/n1s3b2pj80r3hd3mknr1xgig0yasifan-gcc-14.3.0-lib",
+        "libgcc": "/nix/store/kzq2442gvkcb7991g190dmg9nksnzzi6-gcc-14.3.0-libgcc",
+        "man": "/nix/store/36yf61jikj3p7hvnh83n387vzvz3a0qm-gcc-14.3.0-man",
+        "out": "/nix/store/v13xhaz2894n93q6zfzj029r6fxfjnyy-gcc-14.3.0"
+      },
+      "system": "aarch64-linux",
+      "group": "toplevel",
+      "priority": 6
+    },
+    {
+      "attr_path": "gcc-unwrapped",
+      "broken": false,
+      "derivation": "/nix/store/3mv6qnrxadlfs9mr39i76l0rrjli5zc4-gcc-14.3.0.drv",
+      "description": "GNU Compiler Collection, version 14.3.0",
+      "install_id": "gcc-unwrapped",
+      "license": "GPL-3.0-or-later",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "name": "gcc-14.3.0",
+      "pname": "gcc-unwrapped",
+      "rev": "8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "rev_count": 852432,
+      "rev_date": "2025-08-27T03:49:43Z",
+      "scrape_date": "2025-08-28T03:51:29.621128Z",
+      "stabilities": [
+        "unstable",
+        "staging",
+        "stable"
+      ],
+      "unfree": false,
+      "version": "14.3.0",
+      "outputs_to_install": [
+        "man",
+        "out",
+        "out",
+        "out"
+      ],
+      "outputs": {
+        "checksum": "/nix/store/qvjz0b2pai2qaismsiw9ych76lh5djp2-gcc-14.3.0-checksum",
+        "info": "/nix/store/pm6l79019wcv7i1pp9cc9dxj7qp9zliz-gcc-14.3.0-info",
+        "lib": "/nix/store/ysdkxvcvy2sy36sqigkyqanixm76z2xh-gcc-14.3.0-lib",
+        "libgcc": "/nix/store/yn88qvq7iwz2mx4xic2dk3p59ah64bap-gcc-14.3.0-libgcc",
+        "man": "/nix/store/hgjr8n9rlr72gp09vkmw5ncxa8z4sbaf-gcc-14.3.0-man",
+        "out": "/nix/store/qdknxw57cwy1jkrhq7fzmiis73j42jv6-gcc-14.3.0"
+      },
+      "system": "x86_64-linux",
+      "group": "toplevel",
+      "priority": 6
+    },
+    {
+      "attr_path": "git",
+      "broken": false,
+      "derivation": "/nix/store/46mhgflpndhr99rccamikg7pjwknxylg-git-2.50.1.drv",
+      "description": "Distributed version control system",
+      "install_id": "git",
+      "license": "GPL-2.0",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "name": "git-2.50.1",
+      "pname": "git",
+      "rev": "8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "rev_count": 852432,
+      "rev_date": "2025-08-27T03:49:43Z",
+      "scrape_date": "2025-08-28T03:34:27.106807Z",
+      "stabilities": [
+        "unstable",
+        "staging",
+        "stable"
+      ],
+      "unfree": false,
+      "version": "2.50.1",
+      "outputs_to_install": [
+        "out",
+        "out"
+      ],
+      "outputs": {
+        "debug": "/nix/store/ln77l8pbk2gyvavr0lgb45xq4i4y5f2p-git-2.50.1-debug",
+        "doc": "/nix/store/i8gjlj5vpcllwpkw53lzxl2wa8j7vlld-git-2.50.1-doc",
+        "out": "/nix/store/jpadzfxc9zz3cacng4wlyn6vzhgf3mga-git-2.50.1"
+      },
+      "system": "aarch64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "git",
+      "broken": false,
+      "derivation": "/nix/store/s9ilqag44931jnwrazwrha1ql5cfahq4-git-2.50.1.drv",
+      "description": "Distributed version control system",
+      "install_id": "git",
+      "license": "GPL-2.0",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "name": "git-2.50.1",
+      "pname": "git",
+      "rev": "8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "rev_count": 852432,
+      "rev_date": "2025-08-27T03:49:43Z",
+      "scrape_date": "2025-08-28T03:51:29.747989Z",
+      "stabilities": [
+        "unstable",
+        "staging",
+        "stable"
+      ],
+      "unfree": false,
+      "version": "2.50.1",
+      "outputs_to_install": [
+        "out",
+        "out"
+      ],
+      "outputs": {
+        "debug": "/nix/store/xipypc58mgavflc7am3m28sk9hpczwf6-git-2.50.1-debug",
+        "doc": "/nix/store/64fvclm5bwrp7zff8wa3cl8z6lhczc9s-git-2.50.1-doc",
+        "out": "/nix/store/zhv8ib8y1zfi76afddfnp8fmm562bgaa-git-2.50.1"
+      },
+      "system": "x86_64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "cudaPackages.libcublas",
+      "broken": false,
+      "derivation": "/nix/store/v97k23pjzdp5s77gwlgskgjfpq4bc8h2-libcublas-12.8.4.1.drv",
+      "description": "CUDA cuBLAS. By downloading and using the packages you accept the terms and conditions of the CUDA EULA",
+      "install_id": "libcublas",
+      "license": "CUDA Toolkit End User License Agreement (EULA)",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "name": "libcublas-12.8.4.1",
+      "pname": "libcublas",
+      "rev": "8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "rev_count": 852432,
+      "rev_date": "2025-08-27T03:49:43Z",
+      "scrape_date": "2026-03-26T19:37:12.803806033Z",
+      "stabilities": [
+        "unstable",
+        "staging",
+        "stable"
+      ],
+      "unfree": true,
+      "version": "12.8.4.1",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "dev": "/nix/store/nscyiiqxm4rcr040zlv43i8m70qj2xcg-libcublas-12.8.4.1-dev",
+        "lib": "/nix/store/4hcj37cgxd5kn2cz8cpls0dbr761ldq8-libcublas-12.8.4.1-lib",
+        "out": "/nix/store/f3pmykziyni3ihx7dswqcslx5w58yvsv-libcublas-12.8.4.1",
+        "static": "/nix/store/dfcqzz96yzhydry3nyfmvjmlhz087g2d-libcublas-12.8.4.1-static"
+      },
+      "system": "aarch64-linux",
+      "group": "toplevel",
+      "priority": 4
+    },
+    {
+      "attr_path": "cudaPackages.libcublas",
+      "broken": false,
+      "derivation": "/nix/store/wn5y79z4kia6gz9iyj1myfrbhf8cdf2w-libcublas-12.8.4.1.drv",
+      "description": "CUDA cuBLAS. By downloading and using the packages you accept the terms and conditions of the CUDA EULA",
+      "install_id": "libcublas",
+      "license": "CUDA Toolkit End User License Agreement (EULA)",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "name": "libcublas-12.8.4.1",
+      "pname": "libcublas",
+      "rev": "8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "rev_count": 852432,
+      "rev_date": "2025-08-27T03:49:43Z",
+      "scrape_date": "2026-03-26T19:37:12.803809096Z",
+      "stabilities": [
+        "unstable",
+        "staging",
+        "stable"
+      ],
+      "unfree": true,
+      "version": "12.8.4.1",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "dev": "/nix/store/qa4d2v0lsm6giyr4b4421qsdygz0yrrh-libcublas-12.8.4.1-dev",
+        "lib": "/nix/store/cwy7010iwla9b2v1fx82sp66v12r913x-libcublas-12.8.4.1-lib",
+        "out": "/nix/store/6zj6v3b9v8xdjs94iq1228slqwr757ij-libcublas-12.8.4.1",
+        "static": "/nix/store/22n25ss46s0hgspdp26qk025w9m393cd-libcublas-12.8.4.1-static"
+      },
+      "system": "x86_64-linux",
+      "group": "toplevel",
+      "priority": 4
+    },
+    {
+      "attr_path": "python313Full",
+      "broken": false,
+      "derivation": "/nix/store/jwgi0mmbbkrfy91ihzhcsas03ldyyns6-python3-3.13.6.drv",
+      "description": "High-level dynamically-typed programming language",
+      "install_id": "python313Full",
+      "license": "Python-2.0",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "name": "python3-3.13.6",
+      "pname": "python313Full",
+      "rev": "8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "rev_count": 852432,
+      "rev_date": "2025-08-27T03:49:43Z",
+      "scrape_date": "2025-08-28T03:35:14.278582Z",
+      "stabilities": [
+        "unstable",
+        "staging",
+        "stable"
+      ],
+      "unfree": false,
+      "version": "python3-3.13.6",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "debug": "/nix/store/xw8aq2wz6bszbq6j68hzjh0zph993njn-python3-3.13.6-debug",
+        "out": "/nix/store/k0xjq43s8vqxpq38wi2qgjv8nwyh26pf-python3-3.13.6"
+      },
+      "system": "aarch64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "python313Full",
+      "broken": false,
+      "derivation": "/nix/store/sk3in9zfp6ld5mxrkfdyjmxak21hl6w9-python3-3.13.6.drv",
+      "description": "High-level dynamically-typed programming language",
+      "install_id": "python313Full",
+      "license": "Python-2.0",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "name": "python3-3.13.6",
+      "pname": "python313Full",
+      "rev": "8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "rev_count": 852432,
+      "rev_date": "2025-08-27T03:49:43Z",
+      "scrape_date": "2025-08-28T03:52:13.441198Z",
+      "stabilities": [
+        "unstable",
+        "staging",
+        "stable"
+      ],
+      "unfree": false,
+      "version": "python3-3.13.6",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "debug": "/nix/store/6c54bxd0w634v5s8mfx1z5y6rvsq6xp6-python3-3.13.6-debug",
+        "out": "/nix/store/0n3p6v273rh7g1ypbfc0vwlw1sw79y1p-python3-3.13.6"
+      },
+      "system": "x86_64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "uv",
+      "broken": false,
+      "derivation": "/nix/store/5m6laj37dkg7jpxmr69dnb3q2m422d1a-uv-0.8.6.drv",
+      "description": "Extremely fast Python package installer and resolver, written in Rust",
+      "install_id": "uv",
+      "license": "[ Apache-2.0, MIT ]",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "name": "uv-0.8.6",
+      "pname": "uv",
+      "rev": "8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "rev_count": 852432,
+      "rev_date": "2025-08-27T03:49:43Z",
+      "scrape_date": "2025-08-28T03:36:40.649674Z",
+      "stabilities": [
+        "unstable",
+        "staging",
+        "stable"
+      ],
+      "unfree": false,
+      "version": "0.8.6",
+      "outputs_to_install": [
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/li6y1v2mjj30fd5prwkawidq5lcn9ja9-uv-0.8.6"
+      },
+      "system": "aarch64-linux",
+      "group": "toplevel",
+      "priority": 5
+    },
+    {
+      "attr_path": "uv",
+      "broken": false,
+      "derivation": "/nix/store/fsv3g2p4y7c04678a0bpk6yparh2ysb7-uv-0.8.6.drv",
+      "description": "Extremely fast Python package installer and resolver, written in Rust",
+      "install_id": "uv",
+      "license": "[ Apache-2.0, MIT ]",
+      "locked_url": "https://github.com/flox/nixpkgs?rev=8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "name": "uv-0.8.6",
+      "pname": "uv",
+      "rev": "8a6d5427d99ec71c64f0b93d45778c889005d9c2",
+      "rev_count": 852432,
+      "rev_date": "2025-08-27T03:49:43Z",
+      "scrape_date": "2025-08-28T03:53:31.236928Z",
+      "stabilities": [
+        "unstable",
+        "staging",
+        "stable"
+      ],
+      "unfree": false,
+      "version": "0.8.6",
+      "outputs_to_install": [
+        "out",
+        "out",
+        "out"
+      ],
+      "outputs": {
+        "out": "/nix/store/hxvcjq4a053l4gm8asl4ynjyhlz2azib-uv-0.8.6"
+      },
+      "system": "x86_64-linux",
+      "group": "toplevel",
+      "priority": 5
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+# nanoGPT Training Environment
+# CUDA + PyTorch for training small language models on Slurm
+#
+# Flox manifest version managed by Flox CLI
+version = 1
+
+
+# --- Packages ---------------------------------------------------------
+[install]
+
+# Python
+python313Full.pkg-path = "python313Full"
+
+# Package management
+uv.pkg-path = "uv"
+
+# Compiler toolchain (libstdc++ needed by PyTorch)
+gcc.pkg-path = "gcc"
+gcc-unwrapped.pkg-path = "gcc-unwrapped"
+gcc-unwrapped.priority = 6
+
+# Source control
+git.pkg-path = "git"
+
+# CUDA 12.8 (Linux-only, from flox-cuda catalog)
+cuda_nvcc.pkg-path = "flox-cuda/cudaPackages_12_8.cuda_nvcc"
+cuda_nvcc.systems = ["aarch64-linux", "x86_64-linux"]
+cuda_nvcc.priority = 1
+
+cuda_cudart.pkg-path = "flox-cuda/cudaPackages.cuda_cudart"
+cuda_cudart.systems = ["aarch64-linux", "x86_64-linux"]
+cuda_cudart.priority = 2
+
+cudatoolkit.pkg-path = "flox-cuda/cudaPackages_12_8.cudatoolkit"
+cudatoolkit.systems = ["aarch64-linux", "x86_64-linux"]
+cudatoolkit.priority = 3
+
+libcublas.pkg-path = "flox-cuda/cudaPackages.libcublas"
+libcublas.systems = ["aarch64-linux", "x86_64-linux"]
+libcublas.priority = 4
+
+
+# --- Environment Variables --------------------------------------------
+[vars]
+CUDA_VERSION = "12.8"
+PYTORCH_CUDA_ALLOC_CONF = "max_split_size_mb:128"
+
+
+# --- Activation Hook --------------------------------------------------
+[hook]
+on-activate = '''
+setup_venv() {
+  local venv="$FLOX_ENV_CACHE/venv"
+
+  if [ ! -d "$venv" ]; then
+    echo "Creating Python venv in $venv ..."
+    uv venv "$venv" --python python3
+  fi
+
+  if [ -f "$venv/bin/activate" ]; then
+    source "$venv/bin/activate"
+  fi
+}
+
+install_deps() {
+  local venv="$FLOX_ENV_CACHE/venv"
+
+  if [ -f "$FLOX_ENV_CACHE/.deps_installed" ]; then
+    return 0
+  fi
+
+  echo "Installing Python dependencies ..."
+
+  # Detect GPU and choose the right PyTorch index
+  local torch_index
+  if lspci 2>/dev/null | grep -qi nvidia; then
+    echo "  NVIDIA GPU detected — installing CUDA PyTorch (cu128)"
+    torch_index="https://download.pytorch.org/whl/cu128"
+  else
+    echo "  No NVIDIA GPU detected — installing CPU-only PyTorch"
+    torch_index="https://download.pytorch.org/whl/cpu"
+  fi
+
+  uv pip install --python "$venv/bin/python" \
+    torch torchvision torchaudio \
+    --index-url "$torch_index"
+
+  uv pip install --python "$venv/bin/python" \
+    tiktoken datasets numpy tqdm wandb
+
+  touch "$FLOX_ENV_CACHE/.deps_installed"
+  echo "Dependencies installed."
+}
+
+clone_nanogpt() {
+  local dest="$FLOX_ENV_CACHE/nanoGPT"
+  if [ ! -d "$dest" ]; then
+    echo "Cloning nanoGPT into $dest ..."
+    git clone https://github.com/karpathy/nanoGPT.git "$dest"
+  fi
+}
+
+# --- main ---
+setup_venv
+install_deps
+clone_nanogpt
+
+echo ""
+echo "nanoGPT training environment ready."
+echo "  Python: $(python3 --version 2>&1)"
+if python3 -c "import torch; print(f'  PyTorch: {torch.__version__}  CUDA: {torch.cuda.is_available()}')" 2>/dev/null; then
+  :
+else
+  echo "  PyTorch: (import failed — check logs)"
+fi
+echo "  nanoGPT: $FLOX_ENV_CACHE/nanoGPT"
+'''
+
+
+# --- Profile ----------------------------------------------------------
+[profile]
+common = '''
+export NANOGPT_DIR="$FLOX_ENV_CACHE/nanoGPT"
+'''
+
+
+# --- Options ----------------------------------------------------------
+[options]
+systems = ["aarch64-linux", "x86_64-linux"]
